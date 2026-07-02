@@ -244,3 +244,67 @@ describe('ProfilePage', () => {
   })
 })
 ```
+
+## Setup Pattern — DO vs DON'T
+
+Every test must use `setup()` for the arrange phase. This centralizes render, mocks, providers, and user-event setup.
+
+### DO
+
+```tsx
+// assuming Vitest globals; otherwise import { vi } from 'vitest'
+type SetupProps = {
+  disabled: boolean;
+};
+function setup(props?: SetupProps) {
+  const user = userEvent.setup();
+  const onSubmit = vi.fn();
+  const check = makeCheck();
+  render(<MyComponent check={check} onSubmit={onSubmit} {...props} />);
+  return {
+    user,
+    onSubmit,
+    waitForLoadToFinish: () =>
+      waitForElementToBeRemoved(() => screen.getByText(/loading/i)),
+  };
+}
+test("onDismiss is called from action bar", async () => {
+  const { user, onSubmit } = setup();
+  await user.click(screen.getByText("Action Dismiss"));
+  expect(onSubmit).toHaveBeenCalledTimes(1);
+});
+test("onDismiss is not called when disabled is true", async () => {
+  const { user, onSubmit } = setup({ disabled: true });
+  const actionBtn = screen.getByText("Action Dismiss");
+  await user.click(actionBtn);
+  expect(onSubmit).not.toHaveBeenCalled();
+  expect(actionBtn).toBeDisabled();
+});
+```
+
+### DON'T
+
+```tsx
+test("onDismiss is called from action bar", async () => {
+  const user = userEvent.setup();
+  const onSubmit = vi.fn();
+  const check = makeCheck();
+
+  render(<MyComponent check={check} onSubmit={onSubmit} />);
+
+  await user.click(screen.getByTestId("action-dismiss"));
+  expect(onDismiss).toHaveBeenCalledTimes(1);
+});
+test("onDismiss is not called when disabled is true", async () => {
+  const user = userEvent.setup();
+  const onSubmit = vi.fn();
+  const check = makeCheck();
+
+  render(<MyComponent check={check} disabled={true} onSubmit={onSubmit} />);
+
+  const actionBtn = screen.getByText("Action Dismiss");
+  await user.click(actionBtn);
+  expect(onSubmit).not.toHaveBeenCalled();
+  expect(actionBtn).toBeDisabled();
+});
+```

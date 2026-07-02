@@ -8,28 +8,32 @@ description: "React Testing Library: user-centric component testing with queries
 ## Quick Start
 
 ```tsx
-import { render, screen, waitForElementToBeRemoved } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import {
+  render,
+  screen,
+  waitForElementToBeRemoved,
+} from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 
 function setup() {
-  const user = userEvent.setup()
-  render(<MyForm />)
+  const user = userEvent.setup();
+  render(<MyForm />);
   return {
     user,
     waitForLoadToFinish: () =>
       waitForElementToBeRemoved(() => screen.getByText(/loading/i)),
-  }
+  };
 }
 
-test('shows success after valid submission', async () => {
-  const { user, waitForLoadToFinish } = setup()
+test("shows success after valid submission", async () => {
+  const { user, waitForLoadToFinish } = setup();
 
-  await user.type(screen.getByLabelText(/email/i), 'a@b.com')
-  await user.click(screen.getByRole('button', { name: /submit/i }))
+  await user.type(screen.getByLabelText(/email/i), "a@b.com");
+  await user.click(screen.getByRole("button", { name: /submit/i }));
 
-  await waitForLoadToFinish()
-  expect(screen.getByText(/success/i)).toBeVisible()
-})
+  await waitForLoadToFinish();
+  expect(screen.getByText(/success/i)).toBeVisible();
+});
 ```
 
 ## Workflow
@@ -57,23 +61,11 @@ Always use `screen` queries so tests read like looking at the page.
 
 ### Setup Pattern
 
-Prefer a module-level `setup()` function over lifecycle hooks. Only nest inside `describe` when props or providers differ significantly between groups. Return shared async checkpoints (`waitForLoadToFinish`) when the UI has a meaningful loading, submitting, or pending state.
+Every test **must** use a `setup()` function for the full arrange phase — not just lifecycle hooks. `setup()` encapsulates `render()`, `userEvent.setup()`, mock creation, providers, and shared loading checkpoints. This enforces a single, consistent arrange path across all tests and prevents ad-hoc rendering.
 
-```tsx
-// assuming Vitest globals; otherwise import { vi } from 'vitest'
-type SetupProps = { /* test-specific config */ }
-function setup(props?: SetupProps) {
-  const user = userEvent.setup()
-  const onSubmit = vi.fn()
-  render(<MyComponent onSubmit={onSubmit} {...props} />)
-  return {
-    user,
-    onSubmit,
-    waitForLoadToFinish: () =>
-      waitForElementToBeRemoved(() => screen.getByText(/loading/i)),
-  }
-}
-```
+Pass test-specific config as props to `setup()`. Prefer a module-level `setup()` over `beforeEach`/`describe` blocks; only nest inside `describe` when props or providers differ significantly. See [EXAMPLES.md](EXAMPLES.md) for DO/DON'T patterns.
+
+No test should contain inline `render()`, inline `userEvent.setup()`, or inline mock creation. If two tests share the same setup, the `setup()` function is the abstraction.
 
 ### Naming
 
