@@ -1,18 +1,16 @@
 ---
 name: react-testing
-description: "React Testing Library: user-centric component testing with queries, user-event simulation, async utilities, and accessibility-first API. Use when writing React component tests, selecting elements by role/label/text, simulating user events, or testing async UI behavior."
+description: "Use when writing React component tests, selecting elements by role/label/text, simulating user events, or testing async UI behavior."
 ---
 
 # React Testing
 
+Every test is a **user workflow** — arrange the screen like a user encounters it, act from their controls, assert what they see. Queries map to accessibility surface; interactions use `userEvent` which models real typing/clicking/tabbing.
+
 ## Quick Start
 
 ```tsx
-import {
-  render,
-  screen,
-  waitForElementToBeRemoved,
-} from "@testing-library/react";
+import { render, screen, waitForElementToBeRemoved } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 function setup() {
@@ -27,10 +25,8 @@ function setup() {
 
 test("shows success after valid submission", async () => {
   const { user, waitForLoadToFinish } = setup();
-
   await user.type(screen.getByLabelText(/email/i), "a@b.com");
   await user.click(screen.getByRole("button", { name: /submit/i }));
-
   await waitForLoadToFinish();
   expect(screen.getByText(/success/i)).toBeVisible();
 });
@@ -38,62 +34,70 @@ test("shows success after valid submission", async () => {
 
 ## Workflow
 
-1. **Inspect the test stack**: runner, environment, library versions, MSW, providers.
-2. **Plan coverage**: map user scenarios, scaffold empty `describe`/`test` blocks, validate with user. See [testing-workflow.md](references/testing-workflow.md).
-3. **Choose test level**: Static → Unit → Integration (preferred for UI) → E2E (critical paths only).
-4. **Write as user workflow** (AAA): Arrange with `setup()`. Act with `userEvent`. Assert with jest-dom matchers.
-5. **Verify**: run suite, lint, type checks.
+1. **Map user workflows** — list every user-visible scenario (loading, empty, success, error, edge). Write them as empty `describe`/`test` blocks.
+   *Criterion: every state has a named block, no bodies yet.* See [references/testing-workflow.md](references/testing-workflow.md).
+2. **Choose test level** — integration (preferred for UI) > unit (pure logic) > E2E (critical paths).
+3. **Write each test as a user workflow** (AAA): `setup()` → `userEvent` → jest-dom matchers.
+   *Criterion: no inline `render()`, no inline `userEvent.setup()`, no `beforeEach` for setup.*
+4. **Run suite** — tests pass, lint passes, types pass. Match every network call with an MSW handler.
+5. **Self-audit** — run Quality Loop below.
 
 ## Query Priority
 
-Prefer queries in this order (most to least accessible):
+| Priority | Query | When |
+|----------|-------|------|
+| 1 | `getByRole` + `name` | Matches assistive tech |
+| 2 | `getByLabelText` | Form fields |
+| 3 | `getByPlaceholderText` | Inputs |
+| 4 | `getByText` | Visible text |
+| 5 | `getByDisplayValue` | Input values |
+| 6 | `getByTestId` | Last resort |
 
-1. `getByRole` (with `name`) — matches how assistive tech sees the UI
-2. `getByLabelText` — form fields
-3. `getByPlaceholderText` — inputs
-4. `getByText` — visible text content
-5. `getByDisplayValue` — input values
-6. `getByTestId` — only when no accessible surface exists
+Always use `screen.` queries.
 
-Always use `screen` queries so tests read like looking at the page.
+## Setup Pattern
+
+Every test **must** use a `setup()` function for the arrange phase. It encapsulates `render()`, `userEvent.setup()`, mock creation, providers, and loading checkpoints. Pass test-specific config as props.
+
+```tsx
+function setup(props?: { disabled?: boolean }) {
+  const user = userEvent.setup();
+  const onSubmit = vi.fn();
+  render(<MyComponent onSubmit={onSubmit} disabled={props?.disabled} />);
+  return { user, onSubmit };
+}
+```
+
+**DON'T** inline `render()` or `userEvent.setup()` in test bodies. If two tests share setup, the function is the abstraction.
 
 ## Test Structure
 
-### Setup Pattern
+**Naming**: `"should <result> - for <action>"`. Group scenarios under `describe` describing conditions.
 
-Every test **must** use a `setup()` function for the full arrange phase — not just lifecycle hooks. `setup()` encapsulates `render()`, `userEvent.setup()`, mock creation, providers, and shared loading checkpoints. This enforces a single, consistent arrange path across all tests and prevents ad-hoc rendering.
+**File layout**: co-locate tests next to source (`Button.test.tsx` beside `Button.tsx`). Shared utilities in `src/test-utils.tsx`.
 
-Pass test-specific config as props to `setup()`. Prefer a module-level `setup()` over `beforeEach`/`describe` blocks; only nest inside `describe` when props or providers differ significantly. See [EXAMPLES.md](EXAMPLES.md) for DO/DON'T patterns.
+**Async**: `findBy*` to wait for appearance, `waitForElementToBeRemoved` for disappearance. Return `waitForLoadToFinish` from `setup()`. Avoid manual `act`.
 
-No test should contain inline `render()`, inline `userEvent.setup()`, or inline mock creation. If two tests share the same setup, the `setup()` function is the abstraction.
+**Assertions**: `toBeVisible()` over `toBeInTheDocument()`, `not.toBeInTheDocument()` for removal, `toBeDisabled()`, `toHaveTextContent()`, `toHaveBeenCalledWith()`.
 
-### Naming
+## Quality Loop
 
-Format: `"should <result> - for <action>"`. Group related scenarios under `describe` blocks that describe conditions. Break long flows into smaller tests: if A → B and B → C, test A → B and B → C separately.
+Before shipping, verify every item:
 
-### File Organization
+- [ ] `setup()` used everywhere — no inline `render()` or `userEvent.setup()`
+- [ ] Queries use `getByRole`/`getByLabelText` — no test IDs unless unavoidable
+- [ ] Async waits use `findBy*` or `waitForElementToBeRemoved` — no `setTimeout`
+- [ ] Assertions use jest-dom — `toBeVisible()`, `toBeDisabled()`, `not.toBeInTheDocument()`
+- [ ] No implementation details — no state, DOM structure, or child method assertions
+- [ ] No conditionals (`if`/`switch`/ternary) in test code
+- [ ] MSW handlers per-test with `server.use()` — no shared mutable handler state
+- [ ] `onUnhandledRequest: 'error'` set — no unmatched requests escape
+- [ ] Suite, lint, types all pass
 
-- Co-locate tests next to source: `Button.test.tsx` beside `Button.tsx`.
-- Shared render, providers, and MSW server in `src/test-utils.tsx` or `src/test/`.
-- Fixtures in `__fixtures__/` or `src/test/fixtures/`.
-- See [test-organization.md](references/test-organization.md) for full conventions.
+## References
 
-## Testing APIs
-
-**Async**: `findBy*` (wait for appear), `waitForElementToBeRemoved` (wait for disappear, MutationObserver — preferred over polling), `waitFor(() => ...)`. Return `waitForLoadToFinish` from `setup()` when the component has a meaningful loading state. Avoid manual `act`. See [testing-appearance-disappearance.md](references/testing-appearance-disappearance.md) for patterns and trade-offs.
-
-**Assertions**: `toBeVisible()` over `toBeInTheDocument`, `not.toBeInTheDocument()` for removal, `toBeDisabled()`, `toHaveTextContent()`, `toHaveValue()`, `toHaveBeenCalledWith()`.
-
-## Pitfalls
-
-See [testing-philosophy.md](references/testing-philosophy.md) for the principles behind these patterns: no implementation-detail assertions, no shared mutable state, no conditionals in test code, deterministic loading checkpoints, mock at the network boundary, small snapshots, avoid hasty abstractions.
-
-## See Also
-
-- [EXAMPLES.md](EXAMPLES.md) — concrete patterns for forms, async states with MSW, routing, multiple providers, loading checkpoints
-- [references/testing-philosophy.md](references/testing-philosophy.md) — principles: determinism, no conditionals, no shared state, behavioral assertions, mock at boundaries
-- [references/testing-workflow.md](references/testing-workflow.md) — full test planning methodology: mapping use cases, scaffolding blocks, user validation
-- [references/test-organization.md](references/test-organization.md) — file and directory conventions for test suites
-- [references/msw-mocking.md](references/msw-mocking.md) — MSW server mocking: test against responses, not requests. server.use() patterns, never leave unmatched handlers
-- [references/testing-guide.md](references/testing-guide.md) — deeper rationale on test strategy, mocking, snapshots, and existing projects
-- [references/testing-appearance-disappearance.md](references/testing-appearance-disappearance.md) — appearance and disappearance patterns: `findBy*`, `waitForElementToBeRemoved`, `waitFor`, and absence assertions
+- When to plan coverage vs when to write → [references/testing-workflow.md](references/testing-workflow.md)
+- Faking API responses and asserting outcomes → [references/msw-mocking.md](references/msw-mocking.md)
+- Waiting for elements to appear/disappear → [references/testing-appearance-disappearance.md](references/testing-appearance-disappearance.md)
+- File/directory conventions for suites → [references/test-organization.md](references/test-organization.md)
+- Copy-safe examples → [EXAMPLES.md](EXAMPLES.md)

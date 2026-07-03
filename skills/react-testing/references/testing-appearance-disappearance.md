@@ -16,7 +16,7 @@ Always `await` — `findBy` returns a Promise that resolves when the element app
 
 ```tsx
 await waitFor(() => {
-  expect(screen.getByText('the lion king')).toBeInTheDocument()
+  expect(screen.getByText('the lion king')).toBeVisible()
 })
 ```
 
