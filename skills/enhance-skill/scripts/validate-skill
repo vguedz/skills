@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# validate-skill — deterministic gates for a drafted skill.
+# Run before the semantic loop. Cheap wins first.
+# Usage: scripts/validate-skill <skill-dir>
+# ponytail: bash + grep, no deps. Add a real parser if frontmatter grows complex.
+
+set -euo pipefail
+
+die() { echo "FAIL: $*" >&2; exit 1; }
+warn() { echo "WARN: $*" >&2; }
+
+[ $# -eq 1 ] || die "usage: $0 <skill-dir>"
+skill_dir="$1"
+skill_file="$skill_dir/SKILL.md"
+[ -f "$skill_file" ] || die "no SKILL.md in $skill_dir"
+
+# 1. Frontmatter present and complete
+head -1 "$skill_file" | grep -q '^---$' || die "no frontmatter opening ---"
+awk 'NR==1{next} /^---$/{found=1;exit} END{exit !found}' "$skill_file" || die "no frontmatter closing ---"
+
+# 2. name field, matches dir name
+name=$(awk '/^name:/{print $2; exit}' "$skill_file")
+[ -n "$name" ] || die "no name: field in frontmatter"
+dir_name=$(basename "$skill_dir")
+[ "$name" = "$dir_name" ] || die "name '$name' != dir '$dir_name'"
+
+# 3. description present and under cap
+desc=$(awk '/^description:/{sub(/^description:[[:space:]]*/,""); print; exit}' "$skill_file")
+[ -n "$desc" ] || die "no description: field"
+desc_len=${#desc}
+[ "$desc_len" -le 1024 ] || die "description $desc_len chars > 1024"
+
+# 4. Context pointers resolve — every markdown link to a local file
+missing=0
+while IFS= read -r line; do
+  # pull link targets of form ](path.md) — skip http(s) and anchors
+  target=$(echo "$line" | grep -oE '\]\([^)]+\)' | sed 's/^](//; s/)$//' | grep -vE '^(https?://|#)' || true)
+  [ -z "$target" ] && continue
+  [ -f "$skill_dir/$target" ] || { warn "dead pointer: $target"; missing=1; }
+done < "$skill_file"
+
+# 5. Sprawl heuristic — main file line count
+lines=$(wc -l < "$skill_file" | tr -d ' ')
+if [ "$lines" -gt 120 ]; then
+  warn "SKILL.md is $lines lines — consider disclosing branch material behind pointers"
+fi
+
+[ "$missing" -eq 0 ] || die "dead context pointers (see warnings above)"
+echo "OK: $name — frontmatter valid, pointers resolve, ${lines} lines, desc ${desc_len} chars"
