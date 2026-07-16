@@ -42,6 +42,17 @@ End-to-end feature building: exhaustively map user paths, confirm scope, scaffol
 
 Maps what people can and cannot do with an app, feature, API, CLI, or library by reading its code, then writes a concise guide for review and confirmation. Use when understanding a product's behavior, documenting it before tests, or creating an evidence-backed use-case map.
 
+### learning-session
+
+Turn an explanation into understanding through a Teacher–Intern teach-back loop. The Teacher builds a sourced mental model, the learner manually triggers an entry-level Intern, and the Intern grills the learner until a beginner-friendly artifact can be written from what survived.
+
+**Companion skills required:**
+
+| Skill | Source | Why |
+|-------|--------|-----|
+| `teach` | [Matt Pocock's skills](https://github.com/mattpocock/skills) | Teacher role, trusted resources, and the stateful learning workspace |
+| `grill-me` | [Matt Pocock's skills](https://github.com/mattpocock/skills) | One-question-at-a-time Intern pressure testing |
+
 ### smoke-tests
 
 Executes focused feature smoke tests, maps every acceptance criterion to concrete test evidence, produces a robust suite report, and saves the result locally or posts to the issue tracker when appropriate. Use when a feature needs acceptance verification, a smoke test pass, release confidence, issue validation, or a criterion-by-criterion test report.
