@@ -26,7 +26,7 @@ Inspect:
 - success, partial success, empty results, error contracts, and retry semantics;
 - created or mutated resources, emitted events, callbacks, and externally visible side effects.
 
-Treat the API client as the actor. Express `ACT` through the public request and `ASSERT` through the response contract plus externally observable state changes.
+Treat the API client as the user. Describe its public request as the action and the response plus externally visible changes as the result.
 
 ## Command Line
 
@@ -38,7 +38,7 @@ Inspect:
 - invalid combinations, missing inputs, permissions, partial work, retries, and cleanup;
 - dry-run, force, quiet, verbose, and confirmation behavior when present.
 
-Treat the operator or invoking process as the actor. Separate cases whenever output, exit status, or durable effect changes.
+Treat the operator or invoking process as the user. Separate cases whenever output, exit status, or durable effect changes.
 
 ## SDK Or Library
 

@@ -40,7 +40,7 @@ End-to-end feature building: exhaustively map user paths, confirm scope, scaffol
 
 ### map-use-cases
 
-Maps an app, feature, component, API, CLI, or library's complete public behavior from code and supplied artifacts into a confirmed, language-neutral AAA specification. Use when mapping what consumers can and cannot do, documenting behavior before tests, or creating an evidence-backed use-case map.
+Maps what people can and cannot do with an app, feature, API, CLI, or library by reading its code, then writes a concise guide for review and confirmation. Use when understanding a product's behavior, documenting it before tests, or creating an evidence-backed use-case map.
 
 ### smoke-tests
 
