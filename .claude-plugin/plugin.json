@@ -2,12 +2,18 @@
   "name": "vguedz-skills",
   "skills": [
     "./skills/create-skill",
+    "./skills/explain-to-me",
     "./skills/full-build",
     "./skills/learning-session",
     "./skills/map-use-cases",
     "./skills/react-testing",
+    "./skills/recap",
+    "./skills/roast",
     "./skills/smoke-tests",
     "./skills/ship-with-docs",
+    "./skills/enhance-skill",
+    "./skills/tldr",
+    "./skills/todo-list",
     "./skills/vg-design"
   ]
 }

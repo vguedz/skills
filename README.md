@@ -53,6 +53,12 @@ Turn an explanation into understanding through a Teacher–Intern teach-back loo
 | `teach` | [Matt Pocock's skills](https://github.com/mattpocock/skills) | Teacher role, trusted resources, and the stateful learning workspace |
 | `grill-me` | [Matt Pocock's skills](https://github.com/mattpocock/skills) | One-question-at-a-time Intern pressure testing |
 
+### enhance-skill
+
+Audit, grade, and patch a drafted skill against the five failure modes: premature completion, duplication, sediment, sprawl, and no-op. Use when the user says "audit this skill", "grade this draft", "patch this skill", or after a skill has just been drafted.
+
+**Requires `writing-great-skills` from [Matt Pocock's skills](https://github.com/mattpocock/skills)** — provides the vocabulary, principles, and content-type model that enhance-skill enforces.
+
 ### smoke-tests
 
 Executes focused feature smoke tests, maps every acceptance criterion to concrete test evidence, produces a robust suite report, and saves the result locally or posts to the issue tracker when appropriate. Use when a feature needs acceptance verification, a smoke test pass, release confidence, issue validation, or a criterion-by-criterion test report.
