@@ -18,6 +18,8 @@ npx skills add vguedz/skills
 claude plugin install vguedz/skills
 ```
 
+Claude Code prefixes plugin commands with the plugin name. For example, run `/vguedz-skills:recap` after installing the plugin. The examples below use the short names for skills installed directly. See the [Claude Code skill naming rules](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name).
+
 ## Available Skills
 
 ### create-skill
@@ -66,6 +68,30 @@ Executes focused feature smoke tests, maps every acceptance criterion to concret
 ### vg-design
 
 Production-grade frontend design engineering with Emil Kowalski's animation philosophy, anti-slop UI patterns, premium visual design, and full-output enforcement. Aggregates and optimizes standards from emil-design-eng, vercel-composition-patterns, impeccable, design-taste-frontend, high-end-visual-design, and full-output-enforcement. Use when designing, building, or reviewing frontend interfaces — landing pages, portfolios, dashboards, product UI, forms, animations, design systems.
+
+### explain-to-me
+
+Explains a topic in plain words with a one-sentence answer, a few key points, and a small example for each important concept. Type `/explain-to-me how retries work` or pass a file path. Type `/explain-to-me` on its own to explain the last topic in the chat.
+
+### recap
+
+Gives a read-only recap of the conversation covering the goal, the catch, what got done, and what remains. Type `/recap` for the whole chat, `/recap password reset` to focus on one part, or ask for a plain-English catch-up.
+
+### roast
+
+Reviews code and decisions, ranking flaws by their impact and showing the evidence and cost of each one. Type `/roast feature/password-reset` to review a branch, or give it a file, document, or decision. Type `/roast` on its own to review the work in the current conversation.
+
+### tldr
+
+Summarizes a topic, file, or link in about 60 words, with a one-line answer and a few key points. Type `/tldr docs/design.md` to summarize a file, or `/tldr` on its own to summarize the chat.
+
+**Requires `explain-to-me`** at `~/.claude/skills/explain-to-me/SKILL.md` for its wording and format.
+
+### todo-list
+
+Creates a Claude Code task list and keeps it updated until the work ends. Type `/todo-list Add password reset` to track a new goal or `/todo-list` on its own to track work already under way. You can also include the literal `/todo-list` in the middle of your request.
+
+**Requires Claude Code's task tools.** Install this skill directly under `~/.claude/skills/todo-list/` to use the literal `/todo-list` command.
 
 ## Skill Structure
 
